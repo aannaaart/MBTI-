@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 遲到大審判</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --success-color: #2ed573;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .question-page { display: none; }
+        .active { display: block; animation: fadeIn 0.5s ease; }
+
+        h2 { color: #2d3436; margin-bottom: 30px; font-size: 1.5rem; line-height: 1.4; }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin: 12px 0;
+            border: 2px solid #f0f0f0;
+            border-radius: 16px;
+            background: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #444;
+        }
+
+        .btn:hover {
+            border-color: var(--primary-color);
+            background: #f8f7ff;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-success:hover { border-color: var(--success-color); color: var(--success-color); background: #f0fff4; }
+        .btn-danger:hover { border-color: var(--danger-color); color: var(--danger-color); background: #fff5f5; }
+
+        .animal-emoji { font-size: 80px; margin-bottom: 10px; display: block; }
+        .mbti-code { font-size: 2.8rem; font-weight: 800; margin: 0; }
+        .animal-name { font-size: 1.4rem; font-weight: 700; color: #2d3436; margin: 10px 0 20px 0; }
+
+        .restart-btn {
+            background: #2d3436;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="q1" class="question-page active">
+        <h2>1. 你是 I 人還是 E 人？</h2>
+        <button class="btn" onclick="nextStep('I')">I 人 (能量來自獨處)</button>
+        <button class="btn" onclick="nextStep('E')">E 人 (能量來自社交)</button>
+    </div>
+
+    <div id="q2" class="question-page">
+        <h2>2. 你是 N 人還是 S 人？</h2>
+        <button class="btn" onclick="nextStep('N')">N 人 (直覺、看重大方向)</button>
+        <button class="btn" onclick="nextStep('S')">S 人 (感覺、看重細節)</button>
+    </div>
+
+    <div id="q3" class="question-page">
+        <h2>3. 你是 T 人還是 F 人？</h2>
+        <button class="btn" onclick="nextStep('T')">T 人 (邏輯、客觀分析)</button>
+        <button class="btn" onclick="nextStep('F')">F 人 (情感、在乎和諧)</button>
+    </div>
+
+    <div id="q4" class="question-page">
+        <h2>4. 你是 P 人還是 J 人？</h2>
+        <button class="btn" onclick="nextStep('P')">P 人 (彈性、隨遇而安)</button>
+        <button class="btn" onclick="nextStep('J')">J 人 (計畫、有條理)</button>
+    </div>
+
+    <div id="q5" class="question-page">
+        <h2>5. 曾經遲到過多久？</h2>
+        <button class="btn btn-success" onclick="nextStep('normal')">幾乎不遲到</button>
+        <button class="btn" onclick="nextStep('爛')">曾經遲到一小時內</button>
+        <button class="btn btn-danger" onclick="nextStep('超爛')">曾經遲到一小時以上</button>
+    </div>
+
+    <div id="result" class="question-page">
+        <span id="result-emoji" class="animal-emoji"></span>
+        <div id="mbti-result" class="mbti-code"></div>
+        <div id="animal-desc" class="animal-name"></div>
+        <p id="late-comment" style="color: #636e72; font-weight: bold;"></p>
+        <button class="restart-btn" onclick="location.reload()">重新測驗</button>
+    </div>
+</div>
+
+<script>
+    const mbtiData = {
+        "INFP": { name: "溫柔小羊", emoji: "🐑" },
+        "INFJ": { name: "神祕靈性貓", emoji: "🐈‍⬛" },
+        "ENFP": { name: "快樂小狗", emoji: "🐶" },
+        "ENFJ": { name: "溫暖鹿寶寶", emoji: "🦌" },
+        "INTJ": { name: "冷靜黑豹", emoji: "🐆" },
+        "INTP": { name: "思想家小倉鼠", emoji: "🐹" },
+        "ENTP": { name: "古靈精怪狐狸", emoji: "🦊" },
+        "ENTJ": { name: "霸氣獅子", emoji: "🦁" },
+        "ISFP": { name: "才華兔兔", emoji: "🐰" },
+        "ISFJ": { name: "守護者無尾熊", emoji: "🐨" },
+        "ESFP": { name: "派對小豬", emoji: "🐷" },
+        "ESFJ": { name: "友善貓熊", emoji: "🐼" },
+        "ISTP": { name: "酷酷小浣熊", emoji: "🦝" },
+        "ISTJ": { name: "認真小海狸", emoji: "🦫" },
+        "ESTP": { name: "帥氣馬兒", emoji: "🐴" },
+        "ESTJ": { name: "可靠牛牛", emoji: "🐮" }
+    };
+
+    let currentStep = 1;
+    let mbtiBase = ""; 
+    let finalVerdict = ""; 
+
+    function nextStep(choice) {
+        if (currentStep <= 4) { mbtiBase += choice; } 
+        else { finalVerdict = choice; }
+
+        document.getElementById(`q${currentStep}`).classList.remove('active');
+        currentStep++;
+
+        if (currentStep <= 5) { document.getElementById(`q${currentStep}`).classList.add('active'); } 
+        else { showResult(); }
+    }
+
+    function showResult() {
+        const standardData = mbtiData[mbtiBase] || { name: "神祕生物", emoji: "✨" };
+        let resultString = "";
+        let finalName = "";
+        let finalEmoji = "";
+        let comment = "";
+        let finalColor = "";
+
+        if (finalVerdict === 'normal') {
+            resultString = mbtiBase;
+            finalName = standardData.name;
+            finalEmoji = standardData.emoji;
+            finalColor = "#2ed573"; 
+            comment = "守時乖寶寶，大家都要向你學習！";
+        } else if (finalVerdict === '爛') {
+            resultString = mbtiBase.substring(0, 3) + "爛";
+            finalName = "慢吞吞樹懶";
+            finalEmoji = "🦥";
+            finalColor = "#ffa502";
+            comment = "你的時間感可能被黑洞吸收了。";
+        } else {
+            resultString = mbtiBase.substring(0, 3) + "超爛";
+            finalName = "消失的化石 / 幽靈";
+            finalEmoji = Math.random() > 0.5 ? "🦴" : "👻";
+            finalColor = "#ff4757";
+            comment = "你這已經不是遲到，是根本沒打算出現吧？";
+        }
+        
+        const resultEl = document.getElementById('mbti-result');
+        resultEl.innerText = resultString;
+        resultEl.style.color = finalColor;
+        
+        document.getElementById('animal-desc').innerText = `你的靈魂：${finalName}`;
+        document.getElementById('result-emoji').innerText = finalEmoji;
+        document.getElementById('late-comment').innerText = comment;
+        
+        document.getElementById('result').classList.add('active');
+    }
+</script>
+
+</body>
+</html>
